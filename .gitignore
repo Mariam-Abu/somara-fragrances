@@ -1,0 +1,52 @@
+# Environment files; keep example templates publishable.
+**/.env
+**/.env.*
+!**/.env.example
+
+# Virtual environments and dependency directories.
+**/.venv/
+**/venv/
+**/env/
+**/ENV/
+**/node_modules/
+
+# Build outputs and caches.
+**/dist/
+**/build/
+**/.cache/
+**/__pycache__/
+*.py[cod]
+*.log
+
+# Local databases, backups, and database dumps.
+**/backups/
+**/backup/
+*.db
+*.db-*
+*.dump
+*.dump.*
+*.backup
+*.bak
+*dump*.sql
+*backup*.sql
+*.sql.gz
+*.sql.zip
+*.sqlite
+*.sqlite3
+
+# Private keys and local credentials.
+*.pem
+*.key
+*.p12
+*.pfx
+**/credentials/
+**/secrets/
+**/*credentials*.json
+**/*service-account*.json
+**/.netrc
+**/.pypirc
+**/.aws/credentials
+**/.docker/config.json
+**/auth.json
+**/id_rsa*
+**/id_ed25519*
