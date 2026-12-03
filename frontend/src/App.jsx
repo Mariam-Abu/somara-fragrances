@@ -6,7 +6,76 @@ import {
   Instagram, Ghost, Music2
 } from "lucide-react";
 import { apiRequest, money, getApiBase } from "./api";
-
+const SHOWCASE_PRODUCTS = [
+  {
+    id: 2,
+    name: "ASE",
+    slug: "ase",
+    top_notes: "Bergamot, citrus, ginger",
+    heart_notes: "Black tea, aromatic spices, cinnamon",
+    base_notes: "Amber, vanilla, tobacco, musk, woods",
+    size_ml: 50,
+    price_ngn: "29000.00",
+    price_10ml_ngn: "10000.00",
+    stock_quantity: 0,
+    stock_10ml_quantity: 0,
+    available_quantity: 0,
+    available_10ml_quantity: 0,
+    image_url: "/images/ase-product.jpeg",
+    is_active: true,
+  },
+  {
+    id: 3,
+    name: "AMANI",
+    slug: "amani",
+    top_notes: "Pineapple, bergamot, blackcurrant, citrus",
+    heart_notes: "Aromatic spices, warm fruity accords",
+    base_notes: "Vanilla, oud, cedar wood, amber, musk",
+    size_ml: 50,
+    price_ngn: "29000.00",
+    price_10ml_ngn: "10000.00",
+    stock_quantity: 0,
+    stock_10ml_quantity: 0,
+    available_quantity: 0,
+    available_10ml_quantity: 0,
+    image_url: "/images/amani-product.jpeg",
+    is_active: true,
+  },
+  {
+    id: 4,
+    name: "IFÉ",
+    slug: "ife",
+    top_notes: "Cherry, bitter almond, fruity sweetness, bright florals",
+    heart_notes: "Tuberose, jasmine, rose, rich floral accords",
+    base_notes: "Oud, amber, vanilla, musk, warm woods",
+    size_ml: 50,
+    price_ngn: "29000.00",
+    price_10ml_ngn: "10000.00",
+    stock_quantity: 0,
+    stock_10ml_quantity: 0,
+    available_quantity: 0,
+    available_10ml_quantity: 0,
+    image_url: "/images/ife-product.jpeg",
+    is_active: true,
+  },
+  {
+    id: 5,
+    name: "ZINA",
+    slug: "zina",
+    top_notes: "Soft peach, delicate fruity notes, fresh florals",
+    heart_notes: "Rose, jasmine, tuberose, powdery musk",
+    base_notes: "Musk, amber, oud, vanilla, soft woods",
+    size_ml: 50,
+    price_ngn: "29000.00",
+    price_10ml_ngn: "10000.00",
+    stock_quantity: 0,
+    stock_10ml_quantity: 0,
+    available_quantity: 0,
+    available_10ml_quantity: 0,
+    image_url: "/images/zina-product.jpeg",
+    is_active: true,
+  },
+];
 const I = "/images/";
 
 const campaign = {
@@ -118,7 +187,7 @@ function App() {
   const [products, setProducts] = useState([]);
   const [productsLoading, setProductsLoading] = useState(true);
   const [productsError, setProductsError] = useState("");
-  const [selected, setSelected] = useState(null);
+  const [showcaseMode, setShowcaseMode] = useState(false); const [selected, setSelected] = useState(null);
   const [selectedSize, setSelectedSize] = useState(50);
   const [cartHydrated, setCartHydrated] = useState(false);
   const [cart, setCart] = useState(() => {
@@ -312,8 +381,23 @@ function App() {
         setNotice("Your bag was refreshed against current availability. Unavailable items were removed and quantities were adjusted.");
       }
     } catch (error) {
-      setProductsError(errorMessage(error));
-      setCartHydrated(true);
+      if (error instanceof TypeError) {
+        // Use the verified product catalogue when the live API is unreachable.
+        setProducts(SHOWCASE_PRODUCTS);
+        setProductsError("");
+        setShowcaseMode(true);
+
+        // Do not retain old cart items in the temporary showcase.
+        setCart([]);
+        setCartHydrated(true);
+
+        setNotice(
+          "You're viewing the Somara Fragrances preview. Online ordering and payments are not yet available."
+        );
+      } else {
+        setProductsError(errorMessage(error));
+        setCartHydrated(true);
+      }
     } finally {
       setProductsLoading(false);
     }
@@ -437,7 +521,19 @@ function App() {
 
   async function submitOrder(event) {
     event.preventDefault();
-    if (busy || !cart.length || productsLoading || productsError || cartHasUnavailableItems) return;
+    if (
+      showcaseMode ||
+      busy ||
+      !cart.length ||
+      productsLoading ||
+      productsError ||
+      cartHasUnavailableItems
+    ) {
+      if (showcaseMode) {
+        setNotice("Online ordering will be available when the Somara store is fully connected.");
+      }
+      return;
+    }
     setBusy(true);
     try {
       const order = await apiRequest("/api/orders", {
@@ -1136,14 +1232,14 @@ function App() {
             {paymentStatus === "verifying"
               ? "We’re checking the transaction securely with Paystack."
               : paymentStatus === "unpaid"
-              ? "Stock is reserved for a limited time while payment is completed."
-              : paymentStatus === "failed"
-                ? "The reservation has been released. Place a new order to try again."
-                : paymentStatus === "expired"
-                  ? "The reservation expired. Place a new order to try again."
-                  : paymentStatus === "paid_review"
-                    ? "The payment is verified and awaiting review before fulfillment."
-                    : "Your payment and order status are available through order tracking."}
+                ? "Stock is reserved for a limited time while payment is completed."
+                : paymentStatus === "failed"
+                  ? "The reservation has been released. Place a new order to try again."
+                  : paymentStatus === "expired"
+                    ? "The reservation expired. Place a new order to try again."
+                    : paymentStatus === "paid_review"
+                      ? "The payment is verified and awaiting review before fulfillment."
+                      : "Your payment and order status are available through order tracking."}
           </p>
           {confirmationOrder && <div className="confirmation-summary">
             <p className="confirmation-date">Placed {confirmationOrder.created_at ? new Date(confirmationOrder.created_at).toLocaleString() : ""}</p>
