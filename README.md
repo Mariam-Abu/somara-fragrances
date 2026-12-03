@@ -176,3 +176,4 @@ The approved product photography and fragrance-note artwork are stored in `front
 
 ## Environment files
 For safety, real `.env` files are not included in this archive. Copy `backend/.env.example` to `backend/.env` and `frontend/.env.example` to `frontend/.env`, then enter your own local configuration. Never share the real `.env` files.
+# somara-fragrances
